@@ -40,6 +40,16 @@ def safe_stop_image_writer(func):
 
 def image_array_to_pil_image(image_array: np.ndarray, range_check: bool = True) -> PIL.Image.Image:
     # TODO(aliberts): handle 1 channel and 4 for depth images
+    # @LCY - start
+    if image_array.ndim == 2 or image_array.shape[-1] == 1:
+        # depth 포함한 1채널 → uint8로 맞춰서 grayscale 저장
+        if image_array.dtype != np.uint8:
+            # float 또는 uint16 등을 0~255로 normalize
+            norm = (image_array.astype(np.float32) / image_array.max() * 255).astype(np.uint8)
+            return PIL.Image.fromarray(norm.squeeze(), mode="L")
+        return PIL.Image.fromarray(image_array.squeeze(), mode="L")
+    # @LCY - end
+
     if image_array.ndim != 3:
         raise ValueError(f"The array has {image_array.ndim} dimensions, but 3 is expected for an image.")
 

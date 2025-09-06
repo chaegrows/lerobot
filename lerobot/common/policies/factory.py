@@ -23,7 +23,9 @@ from lerobot.common.datasets.utils import dataset_to_policy_features
 from lerobot.common.envs.configs import EnvConfig
 from lerobot.common.envs.utils import env_to_policy_features
 from lerobot.common.policies.act.configuration_act import ACTConfig
-from lerobot.common.policies.act.configuration_act import BoundedACTConfig
+from lerobot.common.policies.act_with_indicator.configuration_act import ACTWithIndicatorConfig
+from lerobot.common.policies.act_flowmatching.configuration_actflow import ACTFlowConfig
+# from lerobot.common.policies.act.configuration_act import BoundedACTConfig
 from lerobot.common.policies.diffusion.configuration_diffusion import DiffusionConfig
 from lerobot.common.policies.pi0.configuration_pi0 import PI0Config
 from lerobot.common.policies.pi0fast.configuration_pi0fast import PI0FASTConfig
@@ -47,6 +49,13 @@ def get_policy_class(name: str) -> PreTrainedPolicy:
         return DiffusionPolicy
     elif name == "act":
         from lerobot.common.policies.act.modeling_act import ACTPolicy
+        return ACTPolicy
+    elif name == "act_flowmatching":
+        from lerobot.common.policies.act_flowmatching.modeling_actflow import ACTFlowPolicy
+        return ACTFlowPolicy
+    elif name == "act_with_indicator":
+        from lerobot.common.policies.act_with_indicator.modeling_actindicator import ACTIndicatorPolicy
+        return ACTIndicatorPolicy
     elif name == "bounded_act":
         from lerobot.common.policies.act.bounded_act import BoundedACTPolicy
         return BoundedACTPolicy
@@ -76,6 +85,10 @@ def make_policy_config(policy_type: str, **kwargs) -> PreTrainedConfig:
         return DiffusionConfig(**kwargs)
     elif policy_type == "act":
         return ACTConfig(**kwargs)
+    elif policy_type == "act_flowmatching":
+        return ACTFlowConfig(**kwargs)
+    elif policy_type == "act_with_indicator":
+        return ACTWithIndicatorConfig(**kwargs)
     elif policy_type == "bounded_act":
         return ACTConfig(**kwargs)
     elif policy_type == "vqbet":

@@ -429,6 +429,7 @@ class PI0FAST(nn.Module):
             model_type="paligemma",
             pad_token_id=0,
             projection_dim=2048,
+            ignore_index=-100,
             text_config={
                 "hidden_activation": "gelu_pytorch_tanh",
                 "hidden_size": 2048,

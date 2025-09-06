@@ -160,12 +160,33 @@ def visualize_dataset(
             if "action" in batch:
                 for dim_idx, val in enumerate(batch["action"][i]):
                     rr.log(f"action/{dim_idx}", rr.Scalars(val.item()))
-
+            
+            # ADD THIS SECTION for action.indicator
+            if "action.indicator" in batch:
+                indicator_tensor = batch["action.indicator"][i]
+                # 0차원 텐서인지 확인하고 적절히 처리
+                if indicator_tensor.dim() == 0:
+                    # 스칼라인 경우
+                    rr.log("action.indicator/0", rr.Scalars(indicator_tensor.item()))
+                else:
+                    # 배열인 경우
+                    for dim_idx, val in enumerate(indicator_tensor):
+                        rr.log(f"action.indicator/{dim_idx}", rr.Scalars(val.item()))
+            
             # display each dimension of observed state space (e.g. agent position in joint space)
             if "observation.state" in batch:
                 for dim_idx, val in enumerate(batch["observation.state"][i]):
                     rr.log(f"state/{dim_idx}", rr.Scalars(val.item()))
-
+            if "observation.state.indicator" in batch:
+                indicator_tensor = batch["observation.state.indicator"][i]
+                # 0차원 텐서인지 확인하고 적절히 처리
+                if indicator_tensor.dim() == 0:
+                    # 스칼라인 경우
+                    rr.log("state.indicator/0", rr.Scalars(indicator_tensor.item()))
+                else:
+                    # 배열인 경우
+                    for dim_idx, val in enumerate(indicator_tensor):
+                        rr.log(f"state.indicator/{dim_idx}", rr.Scalars(val.item()))
             if "next.done" in batch:
                 rr.log("next.done", rr.Scalars(batch["next.done"][i].item()))
 
