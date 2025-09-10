@@ -23,6 +23,7 @@ from lerobot.common.datasets.utils import dataset_to_policy_features
 from lerobot.common.envs.configs import EnvConfig
 from lerobot.common.envs.utils import env_to_policy_features
 from lerobot.common.policies.act.configuration_act import ACTConfig
+from lerobot.common.policies.act_enhanced.configuration_act_enhanced import ACTEnhancedConfig
 from lerobot.common.policies.act_with_indicator.configuration_act import ACTWithIndicatorConfig
 from lerobot.common.policies.act_flowmatching.configuration_actflow import ACTFlowConfig
 # from lerobot.common.policies.act.configuration_act import BoundedACTConfig
@@ -50,6 +51,9 @@ def get_policy_class(name: str) -> PreTrainedPolicy:
     elif name == "act":
         from lerobot.common.policies.act.modeling_act import ACTPolicy
         return ACTPolicy
+    elif name == "act_enhanced":
+        from lerobot.common.policies.act_enhanced.modeling_act_enhanced import ACTEnhancedPolicy
+        return ACTEnhancedPolicy
     elif name == "act_flowmatching":
         from lerobot.common.policies.act_flowmatching.modeling_actflow import ACTFlowPolicy
         return ACTFlowPolicy
@@ -85,8 +89,12 @@ def make_policy_config(policy_type: str, **kwargs) -> PreTrainedConfig:
         return DiffusionConfig(**kwargs)
     elif policy_type == "act":
         return ACTConfig(**kwargs)
+    elif policy_type == "act_enhanced":
+        return ACTEnhancedConfig(**kwargs)
     elif policy_type == "act_flowmatching":
         return ACTFlowConfig(**kwargs)
+    elif policy_type == "act_flowmatching_fb":
+        return ACTFlowFBConfig(**kwargs)
     elif policy_type == "act_with_indicator":
         return ACTWithIndicatorConfig(**kwargs)
     elif policy_type == "bounded_act":

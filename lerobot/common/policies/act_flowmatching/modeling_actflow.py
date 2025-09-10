@@ -116,6 +116,8 @@ class ACTFlow(nn.Module):
     self.decoder_pos_embed = nn.Embedding(config.chunk_size, config.dim_model)
     # Vector field head (predict v_theta for each step)
     self.velocity_head = nn.Linear(config.dim_model, self.config.action_feature.shape[0])
+    # Optional direct action head for reconstruction
+    self.action_head = nn.Linear(config.dim_model, self.config.action_feature.shape[0])
     self.decoder_action_input_proj = nn.Linear(self.config.action_feature.shape[0], config.dim_model)
 
   def _encode_condition(self, batch: dict[str, Tensor], t_scalar: Tensor) -> tuple[Tensor, Tensor, int]:
@@ -167,7 +169,8 @@ class ACTFlow(nn.Module):
     )
     decoder_out = decoder_out.transpose(0, 1)                         # (B, S, D)
     velocity = self.velocity_head(decoder_out)                        # (B, S, A)
-    return velocity
+    actions_hat = self.action_head(decoder_out)                       # (B, S, A)
+    return velocity, actions_hat
 
   def compute_flow_matching_loss(self, batch: dict[str, Tensor]) -> tuple[Tensor, dict]:
     """Conditional flow matching loss.
@@ -195,15 +198,27 @@ class ACTFlow(nn.Module):
     # We feed condition through encoder (time, obs) and decode to per-step velocity
     encoder_in_tokens, encoder_in_pos_embed, batch_size = self._encode_condition(batch, t)
     encoder_out = self.encoder(encoder_in_tokens, pos_embed=encoder_in_pos_embed)
-    v_theta = self._decode_velocity(encoder_out, encoder_in_pos_embed, x_t)
+    v_theta, actions_hat = self._decode_velocity(encoder_out, encoder_in_pos_embed, x_t)
 
     # L2 loss with padding mask
     loss = F.mse_loss(v_theta, target_v, reduction="none")
     if "action_is_pad" in batch:
       loss = loss * (~batch["action_is_pad"].unsqueeze(-1))
-    loss = loss.mean()
+    flow_loss = loss.mean()
 
-    loss_dict = {"flow_loss": float(loss.item())}
+    # L1 reconstruction on actions (x0) using actions_hat
+    l1 = F.l1_loss(actions_hat, x0, reduction="none")
+    if "action_is_pad" in batch:
+      l1 = l1 * (~batch["action_is_pad"].unsqueeze(-1))
+    l1_loss = l1.mean()
+
+    loss = (1.0 -self.config.recon_weight) * flow_loss + self.config.recon_weight * l1_loss
+
+    loss_dict = {
+      "flow_loss": float(flow_loss.item()),
+      "l1_loss": float(l1_loss.item()),
+      "total_loss": float(loss.item()),
+    }
     return loss, loss_dict
 
   @torch.no_grad
@@ -226,7 +241,7 @@ class ACTFlow(nn.Module):
       t = torch.full((B,), step / T, device=device)
       encoder_in_tokens, encoder_in_pos_embed, batch_size = self._encode_condition(batch, t)
       encoder_out = self.encoder(encoder_in_tokens, pos_embed=encoder_in_pos_embed)
-      v = self._decode_velocity(encoder_out, encoder_in_pos_embed, x)
+      v, _ = self._decode_velocity(encoder_out, encoder_in_pos_embed, x)
       dt = -1.0 / T
       x = x + dt * v
     return x

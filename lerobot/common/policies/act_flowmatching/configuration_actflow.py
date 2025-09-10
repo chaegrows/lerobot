@@ -39,6 +39,9 @@ class ACTFlowConfig(ACTConfig):
   # Standard deviation of Gaussian prior used as start point x1 at t=1.
   flow_prior_std: float = 1.0
 
+  # Weight for additional L1 reconstruction loss to stabilize training.
+  recon_weight: float = 0.5
+
   # Learning preset (reuse ACT defaults)
   # optimizer fields inherited from ACTConfig
 

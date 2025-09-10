@@ -36,7 +36,8 @@ Requirement already satisfied: pytz>=2020.1 in /usr/local/lib/python3.10/dist-pa
 Requirement already satisfied: tzdata>=2022.7 in /usr/local/lib/python3.10/dist-packages (from pandas->datasets==2.20.0) (2025.2)
 Requirement already satisfied: six>=1.5 in /usr/local/lib/python3.10/dist-packages (from python-dateutil>=2.8.2->pandas->datasets==2.20.0) (1.17.0)
 Downloading datasets-2.20.0-py3-none-any.whl (547 kB)
-   ━━━━━━━━━━━━━━━━━━━━━━ 547.8/547.8 kB 13.8 MB/s eta 0:00:00
+   ━━━━ 547… 3.4  eta 0:00:…
+        kB   MB/s           
 Downloading fsspec-2024.5.0-py3-none-any.whl (316 kB)
 Downloading pyarrow_hotfix-0.7-py3-none-any.whl (7.9 kB)
 Installing collected packages: pyarrow-hotfix, fsspec, datasets
